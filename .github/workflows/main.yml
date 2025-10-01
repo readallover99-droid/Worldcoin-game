@@ -1,0 +1,158 @@
+{
+  "name": "worldcoin-game",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "13.5.2",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "@worldcoin/id": "^0.2.0"
+  }
+}
+import Head from "next/head";
+import "../styles/globals.css";
+
+export default function MyApp({ Component, pageProps }) {
+  return (
+    <>
+      <Head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Creepster&display=swap"
+          rel="stylesheet"
+        />
+      </Head>
+      <Component {...pageProps} />
+    </>
+  );
+}import { useState, useEffect } from "react";
+import { IDKitWidget } from "@worldcoin/id";
+
+export default function Home() {
+  const [verified, setVerified] = useState(false);
+  const [scene, setScene] = useState("intro");
+  const [glitch, setGlitch] = useState("");
+
+  // Random glitch characters
+  useEffect(() => {
+    if (!verified) return;
+    const interval = setInterval(() => {
+      const chars = "!@#$%^&*()_+[]{}<>?|/\\";
+      setGlitch(chars[Math.floor(Math.random() * chars.length)]);
+      setTimeout(() => setGlitch(""), 200);
+    }, 700);
+    return () => clearInterval(interval);
+  }, [verified]);
+
+  const choices = {
+    intro: {
+      text: "✅ Verified. We know it’s you.\n\nThe screen shivers. Something *alive* is watching.",
+      options: [
+        { text: "Look closer 👁️", next: "glitch" },
+        { text: "Try to leave 🚪", next: "leave" }
+      ]
+    },
+    glitch: {
+      text: `The words distort... ${glitch}${glitch}${glitch} ... your reflection appears in the letters.`,
+      options: [
+        { text: "Keep reading 📖", next: "voice" },
+        { text: "Cover the screen 🖐️", next: "cover" }
+      ]
+    },
+    leave: {
+      text: "You try to leave, but the exit button flickers. *This isn’t your device anymore.*",
+      options: [
+        { text: "Accept it 🔒", next: "bad" }
+      ]
+    },
+    cover: {
+      text: "You cover the screen. For a moment—silence. Then new words burn through your hand:\n\n*You can’t cover yourself.*",
+      options: [
+        { text: "Continue ➡️", next: "voice" }
+      ]
+    },
+    voice: {
+      text: "A voice whispers: \"World ID proves you exist... but what if you shouldn’t?\"\nThe room bends around you.",
+      options: [
+        { text: "Step into the distortion ➡️", next: "good" },
+        { text: "Turn back ⬅️", next: "bad" }
+      ]
+    },
+    good: {
+      text: "✨ You step into the glow. The glitch collapses. The screen fades to white.\n\nFor once, you feel free. *Your World ID has set you apart.*\n\n🎉 You survived the game.",
+      options: []
+    },
+    bad: {
+      text: "💀 The words spread across the screen: *YOU ARE MINE NOW.*\n\nYour reflection vanishes. Only static remains.",
+      options: []
+    }
+  };
+
+  const onSuccess = () => setVerified(true);
+
+  return (
+    <div className="container">
+      <h1 className="title glitch">🌍 Worldcoin Nightmare</h1>
+
+      {!verified ? (
+        <IDKitWidget
+          app_id="your_app_id_here"
+          action="horror_game"
+          signal="start"
+          onSuccess={onSuccess}
+        >
+          {({ open }) => <button onClick={open}>Verify with World ID to Enter</button>}
+        </IDKitWidget>
+      ) : (
+        <div className="story">
+          <p className="glitch">{choices[scene].text}</p>
+          <div className="options">
+            {choices[scene].options?.map((o, i) => (
+              <button key={i} onClick={() => setScene(o.next)}>
+                {o.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        .container {
+          background: black;
+          color: #e63946;
+          font-family: 'Creepster', cursive;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 40px;
+        }
+        .title { font-size: 3rem; margin-bottom: 20px; }
+        .story { max-width: 600px; white-space: pre-line; }
+        .options { margin-top: 20px; }
+        button {
+          background: none;
+          border: 1px solid #e63946;
+          color: #e63946;
+          font-family: inherit;
+          padding: 10px 20px;
+          margin: 10px;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+        button:hover { background: #e63946; color: black; }
+        .glitch { position: relative; display: inline-block; animation: flicker 2s infinite; }
+        @keyframes flicker {
+          0% { opacity: 1; } 10% { opacity: 0.8; } 20% { opacity: 0.9; } 30% { opacity: 0.7; } 100% { opacity: 1; }
+        }
+      `}</style>
+    </div>
+  );
+}
+body { margin: 0; padding: 0; }
